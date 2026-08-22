@@ -1,0 +1,17 @@
+# Root-level gitignore
+# Exclude large/generated dirs, keep project source
+
+# Exclude portable git binary
+/PortableGit.exe
+/PortableGit/
+
+# Exclude node_modules everywhere
+**/node_modules/
+
+# Exclude Next.js build output
+/web/.next/
+/web/out/
+
+# Exclude OS files
+.DS_Store
+Thumbs.db
