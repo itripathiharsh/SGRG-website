@@ -1,25 +1,25 @@
-# ============================================================
+﻿# ============================================================
 # SGRG Website — Root .gitignore
-# Only the web/ app, README.md and DEPLOYMENT.md are tracked.
-# Everything else is local reference/archive material.
+# Only web/, README.md, DEPLOYMENT.md are tracked.
 # ============================================================
 
-# --- Reference / archive folders (not needed to run the site) ---
+# --- Reference / archive (not needed to run the site) ---
 /docs/
 /backup/
 /crawl/
+/legacy/
 /reference/
 /team image/
 
-# --- Portable Git binary installed locally ---
+# --- Portable Git (local dev tool only) ---
 /PortableGit.exe
 /PortableGit/
 
-# --- Next.js build output (generated on deploy, never committed) ---
+# --- Next.js build output (generated on deploy) ---
 /web/.next/
 /web/out/
 
-# --- Dependencies (installed via npm install) ---
+# --- Dependencies (restored via npm install) ---
 **/node_modules/
 
 # --- OS / editor noise ---
