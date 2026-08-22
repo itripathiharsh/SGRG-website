@@ -1,17 +1,28 @@
-# Root-level gitignore
-# Exclude large/generated dirs, keep project source
+# ============================================================
+# SGRG Website — Root .gitignore
+# Only the web/ app, README.md and DEPLOYMENT.md are tracked.
+# Everything else is local reference/archive material.
+# ============================================================
 
-# Exclude portable git binary
+# --- Reference / archive folders (not needed to run the site) ---
+/docs/
+/backup/
+/crawl/
+/reference/
+/team image/
+
+# --- Portable Git binary installed locally ---
 /PortableGit.exe
 /PortableGit/
 
-# Exclude node_modules everywhere
-**/node_modules/
-
-# Exclude Next.js build output
+# --- Next.js build output (generated on deploy, never committed) ---
 /web/.next/
 /web/out/
 
-# Exclude OS files
+# --- Dependencies (installed via npm install) ---
+**/node_modules/
+
+# --- OS / editor noise ---
 .DS_Store
 Thumbs.db
+*.log
