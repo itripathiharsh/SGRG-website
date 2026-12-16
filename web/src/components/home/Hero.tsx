@@ -12,7 +12,7 @@ export function Hero() {
       {/* Background Image with Deep Gradient Scrim */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/hero-home-photo.png"
+          src="/images/hero-home-photo.jpg"
           alt="SGRG Group Infrastructure"
           fill
           className="object-cover opacity-35"
@@ -49,7 +49,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
-            className="text-display-xl text-white mb-6 font-bold tracking-tight"
+            className="text-display-xl text-white mb-6"
           >
             Engineering India&apos;s
             <br />

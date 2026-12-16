@@ -110,7 +110,7 @@ export function CorridorMap() {
         <Reveal>
           <SectionHeading
             eyebrow="Strategic Footprint"
-            title="Pan-India Logistics & Supply Corridors"
+            title="Uttar Pradesh Logistics & Supply Corridors"
             description="Explore our expansive operational network connecting verified quarries, thermal energy plants, corporate command hubs, and mega expressway sites."
             dark
           />

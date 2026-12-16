@@ -14,7 +14,7 @@ export function BentoEcosystem() {
           <SectionHeading
             eyebrow="Conglomerate Architecture"
             title="Five Specialized Verticals. One Unified Ecosystem."
-            description="From quarry extraction and heavy tipper logistics to Tata Motors CV maintenance, consumer distribution, and AI behavioural intelligence."
+            description="From quarry extraction and heavy tipper logistics to Tata Motors CV maintenance, consumer distribution, workforce solutions, and AI behavioural intelligence."
           />
         </Reveal>
 
@@ -29,7 +29,7 @@ export function BentoEcosystem() {
                 {/* Background image & gradient */}
                 <div className="absolute inset-0 z-0">
                   <Image
-                    src="/images/rajendra-banner.png"
+                    src="/images/rajendra-banner.jpg"
                     alt="Rajendra & Company"
                     fill
                     className="object-cover opacity-25 transition-transform duration-700 group-hover:scale-105"
@@ -105,7 +105,7 @@ export function BentoEcosystem() {
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-brand-navy)]/80 via-transparent to-transparent flex items-end p-3">
-                    <span className="text-white text-[12px] font-medium">Pan-India Freight Network</span>
+                    <span className="text-white text-[12px] font-medium">Uttar Pradesh Freight Network</span>
                   </div>
                 </div>
               </Link>
@@ -155,12 +155,16 @@ export function BentoEcosystem() {
                   SGRG Services
                 </h3>
                 <p className="text-[13px] text-[var(--color-body)] mb-4">
-                  End-to-end consumer electronics distribution & demand generation for premier global brands.
+                  Two divisions — a staffing agency, and a white goods &amp;
+                  mobile distribution house.
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-2">
-                  {["Oppo", "Philips", "Usha", "VU", "Zebronics"].map((brand) => (
-                    <span key={brand} className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--color-surface)] text-[var(--color-brand-navy)] font-medium">
-                      {brand}
+                  {["Staffing Agency", "White Goods & Mobile"].map((division) => (
+                    <span
+                      key={division}
+                      className="text-[11px] px-2.5 py-1 rounded-full bg-orange-50 text-[var(--color-brand-orange)] font-semibold"
+                    >
+                      {division}
                     </span>
                   ))}
                 </div>

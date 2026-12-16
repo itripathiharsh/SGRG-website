@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
+import { motionConfig } from "@/lib/motion";
 import { Mountain, Zap, Truck, Building } from "lucide-react";
 
 const stages = [
@@ -47,10 +48,82 @@ const stages = [
 
 export function Ecosystem() {
   const [activeStage, setActiveStage] = useState(0);
+  const [userPicked, setUserPicked] = useState(false);
+  const [reflow, setReflow] = useState(0);
+  const reduced = useReducedMotion();
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  /**
+   * Scrollytelling: each stage owns a full viewport of scroll. Whichever
+   * step's midpoint is nearest the centre of the screen becomes active, and
+   * the detail panel stays pinned alongside. Clicking a stage still works and
+   * hands control back to the reader until they scroll again.
+   */
+  useEffect(() => {
+    // Scroll-driven stages only make sense where the detail panel is pinned,
+    // i.e. at Tailwind's `lg` and up. Below that the panel sits under the
+    // list and the steps are click-driven.
+    const mq = window.matchMedia("(min-width: 1024px)");
+    if (!mq.matches) return;
+
+    // Runs under reduced motion too: swapping which stage is shown is not
+    // vestibular motion. Only the panel transition is collapsed below.
+    const steps = stepRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (!steps.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Pick the entry closest to the viewport centre among those visible.
+        let best: { index: number; distance: number } | null = null;
+        const centre = window.innerHeight / 2;
+
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const index = steps.indexOf(entry.target as HTMLDivElement);
+          if (index === -1) continue;
+          const rect = entry.boundingClientRect;
+          const distance = Math.abs(rect.top + rect.height / 2 - centre);
+          if (!best || distance < best.distance) best = { index, distance };
+        }
+
+        if (best) {
+          setUserPicked(false);
+          setActiveStage(best.index);
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+    );
+
+    steps.forEach((s) => observer.observe(s));
+
+    // Re-evaluate if the viewport crosses the breakpoint.
+    const onChange = () => setReflow((n) => n + 1);
+    mq.addEventListener("change", onChange);
+
+    return () => {
+      observer.disconnect();
+      mq.removeEventListener("change", onChange);
+    };
+  }, [reflow]);
+
+  const stage = stages[activeStage];
+  const progress = (activeStage + 1) / stages.length;
+
+  const selectStage = (i: number) => {
+    setUserPicked(true);
+    setActiveStage(i);
+    const target = stepRefs.current[i];
+    target?.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "center",
+    });
+  };
 
   return (
-    <section className="section-pad bg-white relative overflow-hidden">
-      <div className="container">
+    <section className="bg-white relative">
+      <div className="container pt-[var(--spacing-section)]">
         <Reveal>
           <SectionHeading
             eyebrow="How We Operate"
@@ -58,116 +131,143 @@ export function Ecosystem() {
             description="An integrated pipeline from raw material sourcing through intelligent processing to mega project delivery — powered by 25+ years of infrastructure expertise."
           />
         </Reveal>
+      </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mt-8">
-          {/* Stage Selector */}
-          <Reveal direction="left">
-            <div className="space-y-3">
-              {stages.map((stage, i) => {
-                const Icon = stage.icon;
-                const isActive = activeStage === i;
-                return (
-                  <button
-                    key={stage.id}
-                    onClick={() => setActiveStage(i)}
-                    className={`w-full text-left p-5 rounded-2xl transition-all duration-500 border group ${
-                      isActive
-                        ? "bg-[var(--color-brand-navy)] border-[var(--color-brand-navy)] shadow-xl shadow-[var(--color-brand-navy)]/20"
-                        : "bg-white border-[var(--color-line)] hover:border-[var(--color-brand-navy)]/20 hover:shadow-md"
-                    }`}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors duration-300 ${
+      <div className="container pb-[var(--spacing-section)]" ref={trackRef}>
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          {/* Scroll steps */}
+          <div className="lg:col-span-5">
+            {/* Vertical progress rail */}
+            <div className="relative">
+              <div className="absolute left-[27px] top-4 bottom-4 w-px bg-[var(--color-line)] hidden lg:block" />
+              <motion.div
+                className="absolute left-[27px] top-4 w-px bg-gradient-to-b from-[var(--color-brand-orange)] to-[var(--color-brand-amber)] hidden lg:block origin-top"
+                style={{ bottom: 16 }}
+                animate={{ scaleY: progress }}
+                transition={{ duration: 0.6, ease: motionConfig.ease }}
+              />
+
+              <div className="space-y-4 lg:space-y-0">
+                {stages.map((s, i) => {
+                  const Icon = s.icon;
+                  const isActive = activeStage === i;
+                  return (
+                    <div
+                      key={s.id}
+                      ref={(el) => {
+                        stepRefs.current[i] = el;
+                      }}
+                      className="lg:min-h-[58vh] flex lg:items-center"
+                    >
+                      <button
+                        onClick={() => selectStage(i)}
+                        aria-current={isActive || undefined}
+                        className={`w-full text-left p-5 rounded-2xl border transition-all duration-500 relative z-10 ${
                           isActive
-                            ? "bg-[var(--color-brand-amber)]/20"
-                            : "bg-[var(--color-surface)]"
+                            ? "bg-[var(--color-brand-navy)] border-[var(--color-brand-navy)] shadow-xl shadow-[var(--color-brand-navy)]/20"
+                            : "bg-white border-[var(--color-line)] hover:border-[var(--color-brand-navy)]/25 hover:shadow-md"
                         }`}
                       >
-                        <Icon
-                          className={`w-5 h-5 transition-colors duration-300 ${
-                            isActive
-                              ? "text-[var(--color-brand-amber)]"
-                              : "text-[var(--color-brand-navy)]/50"
-                          }`}
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-1">
-                          <span
-                            className={`text-eyebrow text-[11px] ${
+                        <div className="flex items-start gap-4">
+                          <div
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-500 ${
                               isActive
-                                ? "text-[var(--color-brand-amber)]"
-                                : "text-[var(--color-muted)]"
+                                ? "bg-[var(--color-brand-amber)]/20"
+                                : "bg-[var(--color-surface)]"
                             }`}
                           >
-                            Stage {i + 1}
-                          </span>
+                            <Icon
+                              className={`w-5 h-5 transition-colors duration-500 ${
+                                isActive
+                                  ? "text-[var(--color-brand-amber)]"
+                                  : "text-[var(--color-brand-navy)]/50"
+                              }`}
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <span
+                              className={`text-eyebrow text-[11px] block mb-1 ${
+                                isActive
+                                  ? "text-[var(--color-brand-amber)]"
+                                  : "text-[var(--color-muted)]"
+                              }`}
+                            >
+                              Stage {i + 1}
+                            </span>
+                            <h4
+                              className={`text-h4 transition-colors duration-500 ${
+                                isActive
+                                  ? "text-white"
+                                  : "text-[var(--color-brand-navy)]"
+                              }`}
+                            >
+                              {s.label}
+                            </h4>
+                          </div>
                         </div>
-                        <h4
-                          className={`text-h4 transition-colors duration-300 ${
-                            isActive ? "text-white" : "text-[var(--color-brand-navy)]"
-                          }`}
-                        >
-                          {stage.label}
-                        </h4>
-                      </div>
+                      </button>
                     </div>
-                  </button>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </Reveal>
+          </div>
 
-          {/* Stage Detail */}
-          <Reveal direction="right">
-            <div className="relative min-h-[320px]">
+          {/* Pinned detail panel */}
+          <div className="lg:col-span-7 lg:sticky lg:top-28">
+            <div className="relative min-h-[340px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeStage}
-                  initial={{ opacity: 0, y: 20, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.97 }}
-                  transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
-                  className="card-dark bg-[var(--color-brand-navy)] p-8 md:p-10 rounded-3xl relative overflow-hidden"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -18 }}
+                  transition={{
+                    duration: reduced ? 0 : 0.45,
+                    ease: motionConfig.ease,
+                  }}
+                  className="bg-[var(--color-brand-navy)] p-8 md:p-11 rounded-3xl relative overflow-hidden"
                 >
-                  {/* Background accent */}
                   <div
-                    className="absolute top-0 right-0 w-48 h-48 rounded-full blur-[80px] opacity-20"
-                    style={{ background: stages[activeStage].color }}
+                    className="absolute top-0 right-0 w-56 h-56 rounded-full blur-[90px] opacity-25"
+                    style={{ background: stage.color }}
                   />
+                  <div className="absolute inset-0 grid-overlay opacity-50" />
 
                   <div className="relative z-10">
                     <span className="text-eyebrow text-[var(--color-brand-amber)] block mb-4">
-                      Stage {activeStage + 1} of 4
+                      Stage {activeStage + 1} of {stages.length}
                     </span>
-                    <h3 className="text-h3 text-white mb-4">
-                      {stages[activeStage].title}
-                    </h3>
+                    <h3 className="text-h2 text-white mb-5">{stage.title}</h3>
+                    <div className="rule-gradient-dark w-40 mb-6" />
                     <p className="text-body-lg text-white/60 leading-relaxed">
-                      {stages[activeStage].description}
+                      {stage.description}
                     </p>
 
-                    {/* Progress dots */}
-                    <div className="flex items-center gap-2 mt-8">
+                    <div className="flex items-center gap-2 mt-10">
                       {stages.map((_, i) => (
-                        <div
+                        <button
                           key={i}
+                          onClick={() => selectStage(i)}
+                          aria-label={`Stage ${i + 1}`}
                           className={`h-1.5 rounded-full transition-all duration-500 ${
                             i === activeStage
-                              ? "w-8 bg-[var(--color-brand-amber)]"
+                              ? "w-10 bg-[var(--color-brand-amber)]"
                               : i < activeStage
-                              ? "w-4 bg-[var(--color-brand-amber)]/40"
-                              : "w-4 bg-white/10"
+                              ? "w-5 bg-[var(--color-brand-amber)]/40"
+                              : "w-5 bg-white/15 hover:bg-white/30"
                           }`}
                         />
                       ))}
+                      <span className="ml-auto text-[12px] text-white/35 tabular-nums">
+                        {userPicked ? "Selected" : "Scroll to advance"}
+                      </span>
                     </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

@@ -29,6 +29,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare / wrangler — local state and secrets, never commit
+.wrangler
+.dev.vars
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

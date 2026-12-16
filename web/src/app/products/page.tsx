@@ -95,7 +95,13 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <CTABand />
+      <CTABand
+        eyebrow="Materials & Supply"
+        title="Need a Quote on Any of These?"
+        description="Tell us the grade, the quantity and the delivery window. We source from verified quarries and manufacturers, and move it on our own fleet."
+        ctaLabel="Request a Quote"
+        ctaHref="/contact?topic=quote"
+      />
     </>
   );
 }

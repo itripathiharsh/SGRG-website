@@ -29,7 +29,7 @@ export default function TeamPage() {
             <span className="text-eyebrow text-[var(--color-brand-amber)] block mb-3">
               Executive Governance
             </span>
-            <h1 className="text-display-lg text-white mb-4 font-bold">
+            <h1 className="text-display-lg text-white mb-4">
               Leadership That Powers India
             </h1>
             <p className="text-body-lg text-white/80 max-w-2xl leading-relaxed">
@@ -96,7 +96,13 @@ export default function TeamPage() {
         </div>
       </section>
 
-      <CTABand />
+      <CTABand
+        eyebrow="Work With Our Team"
+        title="Talk to the People Who Run It"
+        description="Our leadership stays close to the work. Bring us a requirement and you will deal with people who can make the decision."
+        ctaLabel="Start a Conversation"
+        ctaHref="/contact"
+      />
     </>
   );
 }

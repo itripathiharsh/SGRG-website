@@ -59,17 +59,33 @@ export function Header() {
                   item.children && setDropdownOpen(item.label)
                 }
                 onMouseLeave={() => setDropdownOpen(null)}
+                onFocus={() => item.children && setDropdownOpen(item.label)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) {
+                    setDropdownOpen(null);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setDropdownOpen(null);
+                }}
               >
                 <Link
                   href={item.href}
                   className={cn(
                     "px-4 py-2 text-[15px] font-medium rounded-full transition-colors duration-200 flex items-center gap-1",
-                    pathname === item.href
+                    pathname === item.href ||
+                      (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
+                      (item.href === "#" && pathname.startsWith("/companies/"))
                       ? "text-[var(--color-brand-amber)]"
                       : "text-white/80 hover:text-white"
                   )}
+                  aria-expanded={
+                    item.children ? dropdownOpen === item.label : undefined
+                  }
                   onClick={(e) => {
-                    if (item.children) e.preventDefault();
+                    // "Companies" has no page of its own, only a menu.
+                    if (item.href === "#") e.preventDefault();
+                    else setDropdownOpen(null);
                   }}
                 >
                   {item.label}
@@ -88,7 +104,7 @@ export function Header() {
                       transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
                       className="absolute top-full left-0 pt-2"
                     >
-                      <div className="glass-navy rounded-xl overflow-hidden min-w-[240px] py-2">
+                      <div className="min-w-[240px] overflow-hidden rounded-xl border border-white/10 bg-[var(--color-ink-900)] py-2 shadow-xl shadow-black/30">
                         {item.children.map((child) => (
                           <Link
                             key={child.label}
@@ -97,7 +113,7 @@ export function Header() {
                               "block px-5 py-2.5 text-[14px] transition-colors duration-200",
                               pathname === child.href
                                 ? "text-[var(--color-brand-amber)] bg-white/5"
-                                : "text-white/70 hover:text-white hover:bg-white/5"
+                                : "text-white/80 hover:text-white hover:bg-white/5"
                             )}
                           >
                             {child.label}
@@ -115,7 +131,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             <Link
               href="/contact"
-              className="hidden lg:inline-flex btn btn-primary text-[14px] px-6 py-2.5"
+              className="btn btn-primary max-lg:!hidden text-[14px] px-6 py-2.5"
             >
               Get in Touch
             </Link>
@@ -139,7 +155,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-[var(--color-ink-900)]/98 flex flex-col pt-24 px-6 pb-8 overflow-y-auto lg:hidden"
+            className="fixed inset-0 z-40 bg-[var(--color-ink-900)] flex flex-col pt-24 px-6 pb-8 overflow-y-auto lg:hidden"
           >
             <nav className="flex flex-col gap-1 flex-1">
               {siteConfig.nav.map((item, i) => (
@@ -175,7 +191,12 @@ export function Header() {
                             exit={{ height: 0, opacity: 0 }}
                             className="overflow-hidden"
                           >
-                            {item.children.map((child) => (
+                            {[
+                              ...(item.href === "#"
+                                ? []
+                                : [{ label: `All ${item.label}`, href: item.href }]),
+                              ...item.children,
+                            ].map((child) => (
                               <Link
                                 key={child.label}
                                 href={child.href}
@@ -204,6 +225,35 @@ export function Header() {
                 </motion.div>
               ))}
             </nav>
+
+            {/* Secondary destinations — kept out of the top bar, but they
+                still need a route on small screens. */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.35, duration: 0.3 }}
+              className="mt-8"
+            >
+              <span className="text-eyebrow text-[11px] text-white/35 block mb-3">
+                More
+              </span>
+              <div className="flex flex-wrap gap-x-5 gap-y-2.5">
+                {siteConfig.secondaryNav.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "text-[15px] transition-colors duration-200",
+                      pathname === item.href
+                        ? "text-[var(--color-brand-amber)]"
+                        : "text-white/55 hover:text-white"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
 
             <div className="mt-8 pt-6 border-t border-white/10">
               <Link href="/contact" className="btn btn-primary w-full text-center">

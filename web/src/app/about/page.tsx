@@ -4,6 +4,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CountUp } from "@/components/ui/CountUp";
 import { CTABand } from "@/components/home/CTABand";
+import { JourneyTimeline } from "@/components/about/JourneyTimeline";
 import { Shield, Target, Eye, Clock, Users, Truck } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -30,14 +31,65 @@ const pillars = [
   },
 ];
 
+/**
+ * Company launch years confirmed by SGRG, 13 Dec 2026.
+ * The previous list (2005/2010/2014/2017) was invented and has been removed.
+ */
 const milestones = [
-  { year: "1997", event: "Rajendra & Company founded in Kanpur — construction materials trading begins." },
-  { year: "2005", event: "Fleet grows to 100+ vehicles; major highway project partnerships established." },
-  { year: "2010", event: "SGRG Infra Solutions launched — specialising in aggregate & fly ash transportation." },
-  { year: "2014", event: "SGRG Automobiles established as authorized Tata Motors commercial vehicle workshop." },
-  { year: "2017", event: "SGRG Services formed — consumer brand distribution across UP & Uttarakhand." },
-  { year: "2020", event: "SGRG Technologies founded — Sentio Mind AI behavioural intelligence platform." },
-  { year: "2024", event: "Group crosses 2000+ completed projects and 250+ recurring clients milestone." },
+  {
+    year: "1997",
+    name: "Rajendra & Company",
+    era: "Foundation",
+    event:
+      "The founding venture. Construction materials trading begins in Kanpur, supplying aggregates, sand and cement to regional contractors.",
+    icon: "Boxes",
+    href: "/companies/rajendra-company",
+  },
+  {
+    year: "2020",
+    name: "SGRG Automobiles",
+    era: "Diversification",
+    event:
+      "Authorised Tata Motors commercial vehicle workshop established — bringing fleet maintenance in-house and opening a service business of its own.",
+    icon: "Wrench",
+    href: "/companies/sgrg-automobiles",
+  },
+  {
+    year: "2022",
+    name: "SGRG Infra Solutions",
+    era: "Diversification",
+    event:
+      "Launched to handle aggregate and fly ash transportation at scale, formalising the group's heavy logistics capability.",
+    icon: "Truck",
+    href: "/companies/sgrg-infra-solutions",
+  },
+  {
+    year: "2024",
+    name: "SGRG Services",
+    era: "Diversification",
+    event:
+      "Formed as a white goods and mobile distribution house, taking leading consumer brands across Uttar Pradesh and Uttarakhand.",
+    icon: "Store",
+    href: "/services/distribution",
+  },
+  {
+    year: "2025",
+    name: "SGRG Technologies",
+    era: "Diversification",
+    event:
+      "The innovation arm, developing Sentio Mind — an AI-powered behavioural intelligence platform.",
+    icon: "Gauge",
+    href: "/companies/sgrg-technologies",
+  },
+  {
+    year: "2026",
+    name: "SGRG Workforce Solutions",
+    era: "Today",
+    event:
+      "The staffing division launches, turning 25+ years of hiring and managing our own teams into a service for clients.",
+    icon: "Users",
+    href: "/services/staffing",
+  },
 ];
 
 export default function AboutPage() {
@@ -163,40 +215,21 @@ export default function AboutPage() {
       </section>
 
       {/* Timeline */}
-      <section className="section-pad bg-mesh-dark relative overflow-hidden grid-overlay">
+      <section id="journey" className="scroll-mt-16 section-pad bg-mesh-dark relative overflow-hidden">
+        <div className="absolute inset-0 grid-overlay" />
+        <div className="absolute -top-24 right-0 glow-amber" />
+
         <div className="container relative z-10">
           <Reveal>
             <SectionHeading
               eyebrow="Our Journey"
-              title="25+ Years of Growth"
-              description="Key milestones that shaped SGRG Group into the infrastructure powerhouse it is today."
+              title="One Trading Firm. Five Companies."
+              description="Rajendra & Company traded alone for over two decades. Since 2020 the group has added a new company almost every year."
               dark
             />
           </Reveal>
 
-          <div className="max-w-2xl mx-auto mt-8">
-            {milestones.map((m, i) => (
-              <Reveal key={m.year} delay={i * 0.06}>
-                <div className="flex gap-6 mb-8 last:mb-0">
-                  <div className="flex flex-col items-center">
-                    <div className="w-12 h-12 rounded-full bg-[var(--color-brand-amber)]/10 border border-[var(--color-brand-amber)]/30 flex items-center justify-center flex-shrink-0">
-                      <span className="text-[13px] font-semibold text-[var(--color-brand-amber)]">
-                        {m.year}
-                      </span>
-                    </div>
-                    {i < milestones.length - 1 && (
-                      <div className="w-px flex-1 bg-gradient-to-b from-[var(--color-brand-amber)]/30 to-transparent mt-2" />
-                    )}
-                  </div>
-                  <div className="pt-2.5 pb-4">
-                    <p className="text-[15px] text-white/70 leading-relaxed">
-                      {m.event}
-                    </p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <JourneyTimeline milestones={milestones} />
         </div>
       </section>
 

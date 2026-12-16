@@ -1,21 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
-import { projects, Project } from "@/data/projects";
+import { motion, AnimatePresence, LayoutGroup } from "motion/react";
+import { projects, PROJECT_SECTORS, Project } from "@/data/projects";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
-import { ArrowRight, Eye, Calendar, Layers, X, CheckCircle2 } from "lucide-react";
+import { motionConfig } from "@/lib/motion";
+import { ArrowRight, Eye, Calendar, X, CheckCircle2 } from "lucide-react";
 
-const sectors = ["All Engagements", "Expressways & Highways", "Civil & Bridge", "Contracting Mega-Scope"];
+const ALL = "All Engagements";
+const sectors = [ALL, ...PROJECT_SECTORS];
 
 export function ProjectDeck({ isFullPage = false }: { isFullPage?: boolean }) {
-  const [selectedSector, setSelectedSector] = useState("All Engagements");
+  const [selectedSector, setSelectedSector] = useState<string>(ALL);
   const [activeModalProject, setActiveModalProject] = useState<Project | null>(null);
 
-  const displayList = isFullPage ? projects : projects.slice(0, 6);
+  const displayList = useMemo(() => {
+    const filtered =
+      selectedSector === ALL
+        ? projects
+        : projects.filter((p) => p.sector === selectedSector);
+    // The home page shows a teaser; the Projects page shows everything.
+    return isFullPage ? filtered : filtered.slice(0, 6);
+  }, [selectedSector, isFullPage]);
+
+  const countFor = (sector: string) =>
+    sector === ALL
+      ? projects.length
+      : projects.filter((p) => p.sector === sector).length;
 
   return (
     <section className="section-pad bg-white relative overflow-hidden">
@@ -29,26 +43,66 @@ export function ProjectDeck({ isFullPage = false }: { isFullPage?: boolean }) {
         </Reveal>
 
         {/* Sector Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-          {sectors.map((sector) => (
-            <button
-              key={sector}
-              onClick={() => setSelectedSector(sector)}
-              className={`px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-300 ${
-                selectedSector === sector
-                  ? "bg-[var(--color-brand-navy)] text-white shadow-lg shadow-[var(--color-brand-navy)]/20"
-                  : "bg-[var(--color-surface)] text-[var(--color-body)] hover:bg-[var(--color-line)]"
-              }`}
-            >
-              {sector}
-            </button>
-          ))}
-        </div>
+        <LayoutGroup id="project-sectors">
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+            {sectors.map((sector) => {
+              const active = selectedSector === sector;
+              return (
+                <button
+                  key={sector}
+                  onClick={() => setSelectedSector(sector)}
+                  aria-pressed={active}
+                  className={`relative px-4 py-2 rounded-full text-[13px] font-semibold transition-colors duration-300 ${
+                    active
+                      ? "text-white"
+                      : "text-[var(--color-body)] hover:text-[var(--color-brand-navy)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sector-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[var(--color-brand-navy)] shadow-lg shadow-[var(--color-brand-navy)]/20"
+                    />
+                  )}
+                  {!active && (
+                    <span className="absolute inset-0 rounded-full bg-[var(--color-surface)] transition-colors duration-300 hover:bg-[var(--color-line)]" />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2">
+                    {sector}
+                    <span
+                      className={`text-[11px] tabular-nums ${
+                        active
+                          ? "text-[var(--color-brand-amber)]"
+                          : "text-[var(--color-muted)]"
+                      }`}
+                    >
+                      {countFor(sector)}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* Project Cards Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayList.map((project, idx) => (
-            <Reveal key={project.client} delay={idx * 0.05}>
+        <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence mode="popLayout">
+            {displayList.map((project, idx) => (
+              <motion.div
+                key={project.client}
+                layout
+                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18 } }}
+                transition={{
+                  duration: 0.4,
+                  ease: motionConfig.ease,
+                  // Cap the cascade so a full-set swap never drags.
+                  delay: Math.min(idx, 5) * 0.035,
+                }}
+              >
               <div className="group relative rounded-3xl overflow-hidden bg-white border border-[var(--color-line)] shadow-xs transition-all duration-500 hover:shadow-2xl hover:shadow-[var(--color-brand-navy)]/10 hover:-translate-y-1.5 flex flex-col h-full">
                 {/* Image */}
                 <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-surface)]">
@@ -69,7 +123,10 @@ export function ProjectDeck({ isFullPage = false }: { isFullPage?: boolean }) {
                 {/* Content */}
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-h4 text-[var(--color-brand-navy)] font-bold mb-2 group-hover:text-[var(--color-brand-orange)] transition-colors">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-orange)]">
+                      {project.sector}
+                    </span>
+                    <h3 className="text-h4 text-[var(--color-brand-navy)] font-bold mt-1.5 mb-2 group-hover:text-[var(--color-brand-orange)] transition-colors">
                       {project.client}
                     </h3>
                     <div className="flex items-center gap-2 text-[13px] text-[var(--color-muted)] mb-4">
@@ -86,9 +143,16 @@ export function ProjectDeck({ isFullPage = false }: { isFullPage?: boolean }) {
                   </button>
                 </div>
               </div>
-            </Reveal>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        {displayList.length === 0 && (
+          <p className="text-center text-[15px] text-[var(--color-muted)] py-12">
+            No engagements listed under this category yet.
+          </p>
+        )}
 
         {!isFullPage && (
           <Reveal className="text-center mt-12">
@@ -139,7 +203,7 @@ export function ProjectDeck({ isFullPage = false }: { isFullPage?: boolean }) {
                 </div>
 
                 <span className="text-eyebrow text-[var(--color-brand-orange)] block mb-1">
-                  Infrastructure Engagement
+                  {activeModalProject.sector}
                 </span>
                 <h3 className="text-h3 text-[var(--color-brand-navy)] font-bold mb-4">
                   {activeModalProject.client}
@@ -156,15 +220,9 @@ export function ProjectDeck({ isFullPage = false }: { isFullPage?: boolean }) {
                   </div>
                 </div>
 
-                <div className="space-y-2 mb-6">
-                  <div className="flex items-center gap-2 text-[13px] text-[var(--color-body)]">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                    <span>Multi-axle tipper fleet mobilization and route clearance</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-[13px] text-[var(--color-body)]">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                    <span>Graded stone aggregates and bulk fly ash material supply</span>
-                  </div>
+                <div className="flex items-start gap-2.5 mb-6 text-[14px] text-[var(--color-body)] leading-relaxed">
+                  <CheckCircle2 className="w-4 h-4 mt-1 text-[var(--color-brand-orange)] flex-shrink-0" />
+                  <span>{activeModalProject.scope}</span>
                 </div>
 
                 <Link

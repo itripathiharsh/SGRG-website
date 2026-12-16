@@ -41,6 +41,9 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* `clip` (not `hidden`) contains transient reveal-animation offsets
+     without creating a scroll container that would break position: sticky. */
+  overflow-x: clip;
 }
 
 body {
@@ -48,7 +51,7 @@ body {
   color: var(--color-body);
   background-color: #ffffff;
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -213,49 +216,425 @@ body {
 
 /* ─── Card Elevation ─── */
 .card {
+  position: relative;
   background: #ffffff;
   border-radius: var(--radius-card);
   border: 1px solid var(--color-line);
   padding: 28px;
-  transition: all 450ms var(--ease-smooth);
+  overflow: hidden;
+  transition: border-color 500ms var(--ease-smooth),
+    box-shadow 500ms var(--ease-smooth), transform 500ms var(--ease-smooth);
+}
+
+/* Hairline accent that wipes in from the left on hover. */
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-orange),
+    var(--color-brand-amber)
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-smooth);
+  z-index: 2;
+  pointer-events: none;
 }
 
 .card:hover {
-  box-shadow: 0 16px 40px rgba(20, 33, 61, 0.1);
+  border-color: rgba(255, 99, 27, 0.22);
+  box-shadow: 0 18px 44px -16px rgba(20, 33, 61, 0.2);
   transform: translateY(-4px);
 }
 
+.card:hover::after {
+  transform: scaleX(1);
+}
+
 .card-dark {
+  position: relative;
   background: rgba(20, 33, 61, 0.5);
   border-radius: var(--radius-card);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 28px;
-  transition: all 450ms var(--ease-smooth);
+  overflow: hidden;
+  transition: border-color 500ms var(--ease-smooth),
+    box-shadow 500ms var(--ease-smooth), transform 500ms var(--ease-smooth);
 }
 
 .card-dark:hover {
   border-color: rgba(252, 163, 17, 0.3);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.55);
+  transform: translateY(-3px);
 }
 
-/* ─── Marquee Animation ─── */
+/* ─── Premium Surfaces ─── */
+
+/* Light card with a hairline top accent that fills on hover */
+.card-premium {
+  position: relative;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid var(--color-line);
+  padding: 32px;
+  overflow: hidden;
+  transition: border-color 500ms var(--ease-smooth),
+    box-shadow 500ms var(--ease-smooth), transform 500ms var(--ease-smooth);
+}
+
+.card-premium::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-orange),
+    var(--color-brand-amber)
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-smooth);
+}
+
+.card-premium:hover {
+  border-color: rgba(255, 99, 27, 0.25);
+  box-shadow: 0 20px 50px -18px rgba(20, 33, 61, 0.22);
+  transform: translateY(-4px);
+}
+
+.card-premium:hover::before {
+  transform: scaleX(1);
+}
+
+/* Dark counterpart for navy sections */
+.card-premium-dark {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 32px;
+  overflow: hidden;
+  transition: border-color 500ms var(--ease-smooth),
+    box-shadow 500ms var(--ease-smooth), transform 500ms var(--ease-smooth);
+}
+
+.card-premium-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-orange),
+    var(--color-brand-amber)
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-smooth);
+}
+
+.card-premium-dark:hover {
+  border-color: rgba(252, 163, 17, 0.3);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+  transform: translateY(-4px);
+}
+
+.card-premium-dark:hover::before {
+  transform: scaleX(1);
+}
+
+/* Thin gradient rule used under eyebrows and between blocks */
+.rule-gradient {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-orange) 0%,
+    rgba(255, 99, 27, 0.25) 35%,
+    transparent 100%
+  );
+}
+
+.rule-gradient-dark {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-amber) 0%,
+    rgba(252, 163, 17, 0.2) 35%,
+    transparent 100%
+  );
+}
+
+/* Oversized index numerals for editorial lists */
+.numeral {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-weight: 600;
+}
+
+/* Soft radial glow behind focal elements */
+.glow-amber::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(252, 163, 17, 0.14) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Marquee ───
+   The track must be `max-content` wide: translateX(-50%) then equals exactly
+   half the duplicated content, which is what makes the loop seamless. With a
+   stretched (100%-wide) track it shifts by half the viewport instead and the
+   belt visibly stalls and jumps. */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
-.animate-marquee {
-  animation: marquee 40s linear infinite;
+.marquee {
+  position: relative;
+  overflow: hidden;
 }
 
-.animate-marquee:hover {
+/* Soft edges so items enter and leave instead of being hard-clipped. */
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(40px, 8vw, 120px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--marquee-fade, #ffffff), transparent);
+}
+
+.marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--marquee-fade, #ffffff), transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  will-change: transform;
+  animation: marquee var(--marquee-duration, 42s) linear infinite;
+}
+
+.marquee:hover .marquee-track {
   animation-play-state: paused;
+}
+
+/* Reduced motion: stop the belt, but show the full set wrapped and centred
+   rather than a frozen, half-clipped row. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 20px;
+  }
+  /* The track's children are whole rows — they have to wrap too, or the
+     items inside them simply overflow where the belt used to scroll. */
+  .marquee-track > * {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 20px;
+    width: 100%;
+  }
+  .marquee::before,
+  .marquee::after {
+    display: none;
+  }
+  .marquee-duplicate {
+    display: none;
+  }
 }
 
 /* ─── Count-Up Pulse ─── */
 @keyframes pulse-glow {
   0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
+}
+
+/* ─── Company ecosystem: light travelling along the road ─── */
+.eco-pulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 7 93;
+  animation: eco-travel 9s linear infinite;
+}
+
+.eco-pulse-glow {
+  stroke: #ffb545;
+  stroke-width: 18;
+  opacity: 0.6;
+  filter: blur(8px);
+}
+
+.eco-pulse-core {
+  stroke: #fffbe9;
+  stroke-width: 5;
+}
+
+@keyframes eco-travel {
+  from { stroke-dashoffset: 7; }
+  to { stroke-dashoffset: -93; }
+}
+
+/* ─── Service pages ─── */
+.hero-drift {
+  animation: hero-drift 22s ease-in-out infinite alternate;
+  transform-origin: 70% 60%;
+}
+
+@keyframes hero-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+
+/* Diagonal light passing over the hero artwork */
+.hero-sheen {
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 26%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+  transform: translateX(-160%) skewX(-24deg);
+  animation: hero-sheen 9s ease-in-out 1.2s infinite;
+}
+
+@keyframes hero-sheen {
+  0% { transform: translateX(-160%) skewX(-24deg); }
+  45%, 100% { transform: translateX(520%) skewX(-24deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-sheen { display: none; }
+}
+
+/* Signal rings leaving the Sentio Mind mark */
+.sentio-ring {
+  position: absolute;
+  inset: 0;
+  translate: -50% -50%;
+  border: 1.5px solid #5fe0d3;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: sentio-ring 6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.sentio-ring:nth-child(2) { animation-delay: 2s; }
+.sentio-ring:nth-child(3) { animation-delay: 4s; }
+
+@keyframes sentio-ring {
+  0% { transform: scale(0.8); opacity: 0; }
+  15% { opacity: 0.4; }
+  100% { transform: scale(5); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sentio-ring { animation: none !important; opacity: 0.16; transform: scale(1.9); }
+  .sentio-ring:nth-child(2) { opacity: 0.11; transform: scale(3); }
+  .sentio-ring:nth-child(3) { opacity: 0.07; transform: scale(4.2); }
+}
+
+.sentio-float { animation: sentio-float 6s ease-in-out infinite alternate; }
+
+@keyframes sentio-float {
+  from { transform: translateY(7px); }
+  to { transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sentio-float { animation: none !important; }
+}
+
+/* App Store and Google Play buttons: dark navy, Sentio Mind teal accents */
+.store-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(95, 224, 211, 0.4);
+  border-radius: 999px;
+  padding: 14px 28px 14px 24px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  background: linear-gradient(115deg, #10253b, #134552, #10253b) 0 0 / 240% 100%;
+  transition: translate 450ms var(--ease-smooth), border-color 450ms var(--ease-smooth);
+  animation: store-hue 5s ease-in-out infinite alternate;
+}
+.store-btn:hover { translate: 0 -3px; border-color: #5fe0d3; }
+
+.store-btn-icon {
+  display: flex;
+  color: #5fe0d3;
+  transition: scale 600ms var(--ease-smooth);
+}
+.store-btn:hover .store-btn-icon { scale: 1.15; }
+
+/* Light passing over the button */
+.store-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(95, 224, 211, 0.22), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  animation: store-sheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes store-hue {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+@keyframes store-sheen {
+  0%, 45% { transform: translateX(-140%) skewX(-20deg); }
+  85%, 100% { transform: translateX(340%) skewX(-20deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The slow colour shift is a fade, so it stays; the movement goes. */
+  .store-btn {
+    animation-duration: 5s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .store-btn::after { display: none; }
+  .store-btn:hover { translate: none; }
+  .store-btn:hover .store-btn-icon { scale: 1; }
+}
+
+/* Slanted edge between the photo and the panel, desktop only */
+@media (min-width: 1024px) {
+  .band-slant { clip-path: polygon(0 0, 100% 0, 81% 100%, 0 100%); }
 }
 
 /* ─── Reduced Motion ─── */
@@ -267,6 +646,10 @@ body {
   }
   .animate-marquee {
     animation: none;
+  }
+  /* A colour fade, not movement: keep it soft rather than snapping. */
+  .step-fade {
+    transition-duration: 0.5s !important;
   }
 }
 
@@ -286,15 +669,31 @@ body {
   position: absolute !important;
   inset: 0 !important;
   z-index: 0 !important;
-  opacity: 0.35 !important;
+  opacity: 0.55 !important;
   object-fit: cover !important;
+  transform: scale(1.03);
 }
 
+/* Two scrims: a diagonal one that keeps the lower-left type legible while
+   letting the photograph breathe on the right, plus a soft floor for contrast. */
 .page-hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(12, 21, 38, 0.88) 0%, rgba(20, 33, 61, 0.96) 100%);
+  background:
+    linear-gradient(
+      100deg,
+      rgba(12, 21, 38, 0.94) 0%,
+      rgba(12, 21, 38, 0.82) 38%,
+      rgba(20, 33, 61, 0.52) 72%,
+      rgba(20, 33, 61, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(12, 21, 38, 0.72) 0%,
+      rgba(12, 21, 38, 0.3) 40%,
+      rgba(12, 21, 38, 0.78) 100%
+    );
   z-index: 1;
   pointer-events: none;
 }

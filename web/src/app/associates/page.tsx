@@ -179,7 +179,13 @@ export default function AssociatesPage() {
         </div>
       </section>
 
-      <CTABand />
+      <CTABand
+        eyebrow="Partner With Us"
+        title="Become an SGRG Associate"
+        description="Transporter, vendor or distribution partner — tell us what you bring and which corridor you work, and we will come back with where you fit."
+        ctaLabel="Apply as an Associate"
+        ctaHref="/contact?topic=partnership"
+      />
     </>
   );
 }

@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /backup/
-Disallow: /crawl/
-Disallow: /reference/
 
 Sitemap: https://sgrg.in/sitemap.xml

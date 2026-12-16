@@ -123,7 +123,13 @@ export default function CareersPage() {
         </div>
       </section>
 
-      <CTABand />
+      <CTABand
+        eyebrow="Join SGRG Group"
+        title="Build Your Career With Us"
+        description="Five companies across materials, logistics, automotive, distribution and technology. Send us your CV and we will match it against what is open."
+        ctaLabel="Send Your CV"
+        ctaHref="/contact?topic=careers"
+      />
     </>
   );
 }
