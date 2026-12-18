@@ -23,6 +23,6 @@ export const team: TeamMember[] = [
   {
     name: "Rohan Gupta",
     role: "Director",
-    image: "/images/team/Rohan.png",
+    image: "/images/team/rohan-gupta.jpg",
   },
 ];
